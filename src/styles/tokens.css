@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Design tokens — Dennis Snellenberg-inspired Architectural Minimalism
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core Palette */
+  --color-hero: #999d9e;
+  --color-hero-deep: #85898b;
+  --color-dark: #1c1d20;
+  --color-dark-surface: #25272b;
+  --color-light: #ffffff;
+  --color-surface: #f1f2f4;
+  --color-surface-alt: #e6e8eb;
+
+  /* Text */
+  --color-text: #1c1d20;
+  --color-text-muted: #6e7075;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #9a9da3;
+
+  /* Borders */
+  --color-border: #e1e3e6;
+  --color-border-strong: #c8cbd0;
+  --color-border-dark: rgb(255 255 255 / 0.16);
+
+  /* Electric Cobalt Accent (Magnetic liquid hover fill) */
+  --color-accent: #455ce9;
+  --color-accent-hover: #334bd3;
+  --color-accent-soft: rgb(69 92 233 / 0.1);
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
+  --text-xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-2xl: clamp(2.1rem, 1.5rem + 2.4vw, 3.75rem);
+  --text-3xl: clamp(2.75rem, 1.8rem + 4.2vw, 5.5rem);
+
+  /* Layout */
+  --width-page: 1280px;
+  --width-prose: 720px;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+
+  /* Motion Curves */
+  --ease-expo: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --duration-fast: 200ms;
+  --duration-base: 400ms;
+  --duration-slow: 800ms;
+}

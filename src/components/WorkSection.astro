@@ -1,0 +1,377 @@
+---
+import { Image } from 'astro:assets';
+import { getProjects } from '../lib/projects';
+import { site } from '../data/site';
+
+const projects = await getProjects();
+const slideColors = ['#D8D5CF', '#DDE2E8', '#E5DDD5', '#D6DFE3'];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section id="work" class="work-section container" aria-labelledby="work-heading" data-work-section>
+  <p id="work-heading" class="eyebrow work-label" data-reveal>Recent Work</p>
+
+  <ul role="list" class="work-list" data-work-list>
+    {
+      projects.map((project, index) => (
+        <li class="work-row" data-work-row={index} data-reveal style={`--reveal-delay: ${index * 70}ms`}>
+          <a class="work-link" href={`${base}/projects/${project.id}/`}>
+            <div class="work-mobile-thumb" style={`background: ${slideColors[index % slideColors.length]}`}>
+              <Image
+                src={project.data.cover}
+                alt={project.data.coverAlt}
+                widths={[480, 720]}
+                sizes="100vw"
+                loading={index === 0 ? 'eager' : 'lazy'}
+              />
+            </div>
+            <div class="work-row-content">
+              <h2 class="work-title" transition:name={`project-title-${project.id}`}>
+                {project.data.title}
+              </h2>
+              <p class="work-meta">
+                <span>{project.data.kind} &amp; {project.data.role}</span>
+                <span class="work-year mono">{project.data.year}</span>
+              </p>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="work-cta" data-reveal>
+    <a
+      href={site.socials[0].href}
+      rel="noopener"
+      class="magnetic-btn btn-pill"
+      data-magnetic
+      data-magnetic-strength="0.28">
+      <span class="btn-fill" aria-hidden="true"></span>
+      <span class="btn-text" data-magnetic-inner>
+        More on GitHub <sup class="cta-count mono">{projects.length}+</sup>
+      </span>
+    </a>
+  </div>
+
+  <!-- Signature Floating Spring-Following Preview Modal (Desktop Pointer) -->
+  <div class="work-modal" data-work-modal aria-hidden="true">
+    <div class="work-modal-slider" data-work-slider>
+      {
+        projects.map((project, index) => (
+          <div class="work-modal-slide" style={`background: ${slideColors[index % slideColors.length]}`}>
+            <Image
+              src={project.data.cover}
+              alt=""
+              widths={[480, 720]}
+              sizes="360px"
+              loading="eager"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Floating Cobalt "View" Cursor Pill -->
+  <div class="work-cursor" data-work-cursor aria-hidden="true">
+    <span>View</span>
+  </div>
+</section>
+
+<script>
+  let cleanupWorkModal: (() => void) | null = null;
+
+  function initWorkModal() {
+    cleanupWorkModal?.();
+    cleanupWorkModal = null;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    const list = document.querySelector<HTMLElement>('[data-work-list]');
+    const modal = document.querySelector<HTMLElement>('[data-work-modal]');
+    const slider = document.querySelector<HTMLElement>('[data-work-slider]');
+    const cursor = document.querySelector<HTMLElement>('[data-work-cursor]');
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-work-row]'));
+
+    if (!list || !modal || !slider || !cursor || rows.length === 0) return;
+
+    let active = false;
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let modalX = mouseX;
+    let modalY = mouseY;
+    let cursorX = mouseX;
+    let cursorY = mouseY;
+    let rafId = 0;
+
+    const render = () => {
+      // Modal lags softly behind; cursor pill snaps tighter (Dennis Snellenberg signature!)
+      modalX += (mouseX - modalX) * 0.12;
+      modalY += (mouseY - modalY) * 0.12;
+      cursorX += (mouseX - cursorX) * 0.24;
+      cursorY += (mouseY - cursorY) * 0.24;
+
+      modal.style.transform = `translate3d(${modalX.toFixed(1)}px, ${modalY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${active ? 1 : 0})`;
+      cursor.style.transform = `translate3d(${cursorX.toFixed(1)}px, ${cursorY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${active ? 1 : 0})`;
+
+      const settled =
+        !active &&
+        Math.abs(mouseX - modalX) < 0.5 &&
+        Math.abs(mouseY - modalY) < 0.5;
+
+      if (active || !settled) {
+        rafId = window.requestAnimationFrame(render);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(render);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!active) {
+        modalX = mouseX;
+        modalY = mouseY;
+        cursorX = mouseX;
+        cursorY = mouseY;
+      }
+      ensureLoop();
+    };
+
+    const rowListeners: Array<{ row: HTMLElement; enter: () => void }> = [];
+    rows.forEach((row) => {
+      const idx = Number(row.dataset.workRow ?? '0');
+      const enter = () => {
+        active = true;
+        modal.dataset.active = 'true';
+        cursor.dataset.active = 'true';
+        slider.style.transform = `translate3d(0, ${-idx * 100}%, 0)`;
+        ensureLoop();
+      };
+      row.addEventListener('pointerenter', enter);
+      rowListeners.push({ row, enter });
+    });
+
+    const onLeaveList = () => {
+      active = false;
+      modal.dataset.active = 'false';
+      cursor.dataset.active = 'false';
+      ensureLoop();
+    };
+
+    list.addEventListener('pointermove', onPointerMove);
+    list.addEventListener('pointerleave', onLeaveList);
+
+    cleanupWorkModal = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      list.removeEventListener('pointermove', onPointerMove);
+      list.removeEventListener('pointerleave', onLeaveList);
+      rowListeners.forEach(({ row, enter }) => row.removeEventListener('pointerenter', enter));
+    };
+  }
+
+  document.addEventListener('astro:page-load', initWorkModal);
+</script>
+
+<style>
+  .work-section {
+    padding-top: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(5rem, 10vw, 8.5rem);
+  }
+
+  .work-label {
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    padding-left: clamp(0rem, 3vw, 2.5rem);
+  }
+
+  .work-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .work-row {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .work-link {
+    display: block;
+    padding: clamp(2rem, 4.2vw, 3.35rem) clamp(0rem, 3vw, 2.5rem);
+    transition: opacity 320ms ease;
+  }
+
+  .work-row-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 0.75rem 2.5rem;
+  }
+
+  @media (min-width: 56rem) {
+    .work-row-content {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .work-title {
+    font-size: clamp(1.75rem, 3.1vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    transition:
+      transform 420ms var(--ease-out-expo),
+      opacity 320ms ease;
+  }
+
+  .work-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    transition:
+      transform 420ms var(--ease-out-expo),
+      opacity 320ms ease;
+  }
+
+  .work-year {
+    font-size: var(--text-xs);
+    opacity: 0.7;
+  }
+
+  /* Tactile hover spread */
+  .work-link:hover .work-title,
+  .work-link:focus-visible .work-title {
+    transform: translateX(-12px);
+    opacity: 0.45;
+  }
+
+  .work-link:hover .work-meta,
+  .work-link:focus-visible .work-meta {
+    transform: translateX(12px);
+    opacity: 0.65;
+  }
+
+  .work-mobile-thumb {
+    display: none;
+  }
+
+  .work-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(3rem, 6vw, 4.75rem);
+  }
+
+  .cta-count {
+    font-size: 0.7em;
+    opacity: 0.65;
+  }
+
+  /* Floating Preview Modal */
+  .work-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 370px;
+    height: 310px;
+    overflow: hidden;
+    border-radius: 6px;
+    pointer-events: none;
+    box-shadow: 0 28px 60px -18px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0);
+    transition: opacity 280ms ease;
+    will-change: transform;
+  }
+
+  .work-modal[data-active='true'] {
+    opacity: 1;
+  }
+
+  .work-modal-slider {
+    width: 100%;
+    height: 100%;
+    transition: transform 520ms var(--ease-expo);
+    will-change: transform;
+  }
+
+  .work-modal-slide {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 1.75rem;
+  }
+
+  .work-modal-slide :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.28);
+  }
+
+  .work-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 65;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0);
+    transition: opacity 220ms ease;
+    will-change: transform;
+  }
+
+  .work-cursor[data-active='true'] {
+    opacity: 1;
+  }
+
+  @media (max-width: 52rem) {
+    .work-modal,
+    .work-cursor {
+      display: none;
+    }
+
+    .work-link {
+      padding: 2rem 0;
+    }
+
+    .work-mobile-thumb {
+      display: block;
+      margin-bottom: 1.25rem;
+      padding: 1.25rem;
+      border-radius: 6px;
+      aspect-ratio: 16 / 10;
+    }
+
+    .work-mobile-thumb :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .work-link:hover .work-title,
+    .work-link:hover .work-meta {
+      transform: none;
+      opacity: 1;
+    }
+  }
+</style>

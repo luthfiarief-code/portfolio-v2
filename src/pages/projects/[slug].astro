@@ -1,0 +1,229 @@
+---
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../lib/projects';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      next: projects[(index + 1) % projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title={`${data.title} — ${site.shortName}`}
+  description={data.impact}
+  image={data.cover.src}
+  navVariant="light"
+  showPreloader={false}>
+  <article class="case-study">
+    <header class="container case-header">
+      <a class="back-link mono" href={`${base}/#work`} data-magnetic data-magnetic-strength="0.2">
+        <span data-magnetic-inner>← Back to all work</span>
+      </a>
+
+      <h1 class="case-title" transition:name={`project-title-${project.id}`}>{data.title}</h1>
+      <p class="case-lede" data-reveal>{data.impact}</p>
+
+      <dl class="case-meta" data-reveal style="--reveal-delay: 80ms">
+        <div>
+          <dt class="eyebrow">Role / Services</dt>
+          <dd>{data.role}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Category</dt>
+          <dd>{data.kind}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Timeline</dt>
+          <dd>{data.period}</dd>
+        </div>
+        <div>
+          <dt class="eyebrow">Stack</dt>
+          <dd class="case-stack">
+            {data.stack.map((t) => <span class="stack-pill mono">{t}</span>)}
+          </dd>
+        </div>
+      </dl>
+
+      {
+        data.links.length > 0 && (
+          <div class="case-links" data-reveal style="--reveal-delay: 140ms">
+            {data.links.map((link) => (
+              <a
+                class="magnetic-btn btn-pill"
+                href={link.href}
+                rel="noopener"
+                data-magnetic
+                data-magnetic-strength="0.25">
+                <span class="btn-fill" aria-hidden="true" />
+                <span class="btn-text" data-magnetic-inner>
+                  {link.label} ↗
+                </span>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <div class="container">
+      <figure class="case-cover" data-reveal style="--reveal-delay: 120ms">
+        <Image
+          src={data.cover}
+          alt={data.coverAlt}
+          widths={[720, 1120, 1680]}
+          sizes="(min-width: 72rem) 1280px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <div class="prose case-body">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="container case-next" aria-label="Next case study">
+      <p class="eyebrow">Next Case</p>
+      <a class="next-link" href={`${base}/projects/${next.id}/`} data-magnetic data-magnetic-strength="0.14">
+        <span data-magnetic-inner>{next.data.title} →</span>
+      </a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-study {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+
+  .case-header {
+    padding-top: clamp(2.5rem, 6vw, 5.5rem);
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    transition: color 200ms ease;
+  }
+
+  .back-link:hover {
+    color: var(--color-accent);
+  }
+
+  .case-title {
+    max-width: 18ch;
+    font-size: var(--text-3xl);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .case-lede {
+    max-width: 48ch;
+    margin-top: 1.75rem;
+    font-size: var(--text-xl);
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+
+  .case-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 2rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .case-meta dd {
+    margin-top: 0.65rem;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+  }
+
+  .case-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .stack-pill {
+    padding: 0.2rem 0.55rem;
+    font-size: 0.72rem;
+    background: var(--color-surface);
+    border-radius: 999px;
+    color: var(--color-text-muted);
+  }
+
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.25rem;
+  }
+
+  .case-cover {
+    margin-block: clamp(3rem, 6vw, 5rem) clamp(3rem, 6vw, 4.5rem);
+    padding: clamp(1.25rem, 3vw, 2.75rem);
+    background: var(--color-surface);
+    border-radius: 8px;
+  }
+
+  .case-cover :global(img) {
+    width: 100%;
+    border-radius: 6px;
+    box-shadow: 0 24px 48px -22px rgb(0 0 0 / 0.25);
+  }
+
+  .case-body {
+    margin-inline: auto;
+  }
+
+  .case-next {
+    margin-top: clamp(5rem, 9vw, 8rem);
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .next-link {
+    display: inline-block;
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+    transition: color 250ms ease;
+  }
+
+  .next-link:hover {
+    color: var(--color-accent);
+  }
+</style>

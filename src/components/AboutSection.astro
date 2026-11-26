@@ -1,0 +1,179 @@
+---
+import { about, site } from '../data/site';
+---
+
+<section id="about" class="about-section container" aria-labelledby="about-heading">
+  <div class="about-top" data-reveal>
+    <p id="about-heading" class="eyebrow">About</p>
+    <h2 class="about-headline">{about.headline}</h2>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-story">
+      {
+        about.paragraphs.map((p, i) => (
+          <p data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+            {p}
+          </p>
+        ))
+      }
+
+      <div class="about-actions" data-reveal style="--reveal-delay: 240ms">
+        <a
+          href={site.cvHref}
+          download={site.cvFileName}
+          class="magnetic-btn btn-pill"
+          data-magnetic
+          data-magnetic-strength="0.26">
+          <span class="btn-fill" aria-hidden="true"></span>
+          <span class="btn-text" data-magnetic-inner>Download CV (PDF) ↓</span>
+        </a>
+      </div>
+    </div>
+
+    <aside class="about-meta" data-reveal style="--reveal-delay: 140ms">
+      <div class="meta-block">
+        <h3 class="eyebrow">Education</h3>
+        <ul role="list" class="edu-list">
+          {
+            about.education.map((edu) => (
+              <li>
+                <p class="edu-school">{edu.school}</p>
+                <p class="edu-degree">{edu.degree}</p>
+                <p class="edu-period mono">{edu.period} · {edu.location}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="meta-block">
+        <h3 class="eyebrow">Certifications</h3>
+        <ul role="list" class="cert-list">
+          {about.certifications.map((cert) => <li>{cert}</li>)}
+        </ul>
+      </div>
+
+      <div class="meta-block">
+        <h3 class="eyebrow">Toolkit</h3>
+        <ul role="list" class="skill-chips">
+          {about.skills.map((skill) => <li class="skill-chip mono">{skill}</li>)}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .about-section {
+    padding-top: clamp(3rem, 7vw, 6rem);
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+  }
+
+  .about-top {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .about-headline {
+    margin-top: 0.75rem;
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  @media (min-width: 56rem) {
+    .about-grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .about-story p {
+    font-size: var(--text-lg);
+    line-height: 1.68;
+    color: #32343a;
+  }
+
+  .about-story p + p {
+    margin-top: 1.5rem;
+  }
+
+  .about-actions {
+    margin-top: 2.5rem;
+  }
+
+  .about-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .meta-block {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .edu-list,
+  .cert-list {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .edu-school {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .edu-degree {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .edu-period {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .cert-list li {
+    font-size: var(--text-sm);
+    color: #3c3e44;
+    line-height: 1.5;
+  }
+
+  .skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .skill-chip {
+    padding: 0.32rem 0.75rem;
+    font-size: 0.76rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    transition:
+      transform 320ms var(--ease-spring),
+      background-color 220ms ease,
+      color 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .skill-chip:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+</style>

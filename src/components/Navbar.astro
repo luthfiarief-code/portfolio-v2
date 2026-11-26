@@ -1,0 +1,151 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  variant?: 'hero' | 'light';
+}
+
+const { variant = 'hero' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<header class:list={['topbar', `topbar-${variant}`]}>
+  <a class="credit" href={`${base}/`} data-magnetic data-magnetic-strength="0.22" aria-label={`${site.name}, home`}>
+    <span class="credit-inner" data-magnetic-inner>
+      <span class="copyright" aria-hidden="true">©</span>
+      <span class="credit-swap">
+        <span class="credit-default">{site.creditPrefix} {site.creditName}</span>
+        <span class="credit-hover" aria-hidden="true">{site.creditHoverName}</span>
+      </span>
+    </span>
+  </a>
+
+  <nav class="top-nav" aria-label="Primary navigation">
+    <ul role="list" class="top-nav-list">
+      {
+        site.nav.map((item) => (
+          <li>
+            <a class="top-link" href={item.href} data-magnetic data-magnetic-strength="0.3">
+              <span data-magnetic-inner>{item.label}</span>
+              <span class="link-dot" aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(1.4rem, 2.6vw, 2.2rem) clamp(1.5rem, 3.5vw, 3rem);
+    font-size: 0.98rem;
+    font-weight: 400;
+  }
+
+  .topbar-hero {
+    color: #ffffff;
+  }
+
+  .topbar-light {
+    position: relative;
+    color: var(--color-text);
+  }
+
+  .credit {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.25rem;
+  }
+
+  .credit-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  .copyright {
+    display: inline-block;
+    transition: transform 600ms var(--ease-expo);
+  }
+
+  .credit-swap {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    height: 1.45em;
+    line-height: 1.45em;
+  }
+
+  .credit-default,
+  .credit-hover {
+    display: inline-block;
+    white-space: nowrap;
+    transition: transform 520ms var(--ease-expo);
+  }
+
+  .credit-hover {
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+
+  .credit:hover .copyright,
+  .credit:focus-visible .copyright {
+    transform: rotate(360deg);
+  }
+
+  .credit:hover .credit-default,
+  .credit:focus-visible .credit-default {
+    transform: translateY(-100%);
+  }
+
+  .credit:hover .credit-hover,
+  .credit:focus-visible .credit-hover {
+    transform: translateY(-100%);
+  }
+
+  .top-nav-list {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+
+  .top-link {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0.35rem;
+  }
+
+  .link-dot {
+    position: absolute;
+    bottom: -2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 320ms var(--ease-spring);
+  }
+
+  .top-link:hover .link-dot,
+  .top-link:focus-visible .link-dot {
+    transform: scale(1);
+  }
+
+  @media (max-width: 48rem) {
+    .top-nav {
+      display: none;
+    }
+  }
+</style>

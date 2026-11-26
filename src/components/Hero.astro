@@ -1,0 +1,353 @@
+---
+import { site } from '../data/site';
+---
+
+<section class="hero" aria-label="Introduction" data-hero>
+  <!-- Architectural interactive centerpiece (subtle engineering silhouette & live waveform) -->
+  <div class="hero-visual" aria-hidden="true" data-hero-visual>
+    <svg class="hero-orb-svg" viewBox="0 0 600 600" fill="none">
+      <defs>
+        <radialGradient id="hero-core-glow" cx="50%" cy="46%" r="50%">
+          <stop offset="0%" stop-color="#1c1d20" stop-opacity="0.32"></stop>
+          <stop offset="65%" stop-color="#1c1d20" stop-opacity="0.08"></stop>
+          <stop offset="100%" stop-color="#1c1d20" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+      <circle cx="300" cy="300" r="270" fill="url(#hero-core-glow)"></circle>
+      <circle cx="300" cy="300" r="228" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="4 8" class="ring-slow"></circle>
+      <circle cx="300" cy="300" r="168" stroke="rgba(28,29,32,0.25)" stroke-width="1" class="ring-rev"></circle>
+      <ellipse cx="300" cy="300" rx="228" ry="86" stroke="rgba(255,255,255,0.24)" stroke-width="1" transform="rotate(-18 300 300)"></ellipse>
+      <ellipse cx="300" cy="300" rx="228" ry="86" stroke="rgba(28,29,32,0.18)" stroke-width="1" transform="rotate(24 300 300)"></ellipse>
+      <!-- Subtle harmonic MCSA sine wave across center -->
+      <path
+        class="hero-wave"
+        d="M55 300 Q 95 215, 135 300 T 215 300 Q 255 185, 295 300 T 375 300 Q 415 215, 455 300 T 545 300"
+        stroke="rgba(255,255,255,0.55)"
+        stroke-width="1.5"
+        stroke-linecap="round"></path>
+      <!-- Crisp geometric axis crosshairs -->
+      <line x1="300" y1="54" x2="300" y2="96" stroke="rgba(255,255,255,0.35)" stroke-width="1"></line>
+      <line x1="300" y1="504" x2="300" y2="546" stroke="rgba(255,255,255,0.35)" stroke-width="1"></line>
+      <circle cx="300" cy="300" r="5" fill="#ffffff"></circle>
+    </svg>
+  </div>
+
+  <!-- Iconic Left Location Pill with Rotating Wireframe Globe -->
+  <div class="location-pill" data-parallax-y="26">
+    <div class="location-text">
+      <span>{site.location.line1}</span>
+      <span>{site.location.line2}</span>
+    </div>
+    <div class="globe-wrap" aria-hidden="true">
+      <svg class="globe-svg" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="1.6"></circle>
+        <ellipse class="globe-meridian-1" cx="24" cy="24" rx="8.5" ry="18" stroke="currentColor" stroke-width="1.4"></ellipse>
+        <ellipse class="globe-meridian-2" cx="24" cy="24" rx="14" ry="18" stroke="currentColor" stroke-width="1.2" opacity="0.6"></ellipse>
+        <line x1="6" y1="24" x2="42" y2="24" stroke="currentColor" stroke-width="1.4"></line>
+        <path d="M9 15.5 C 16 18, 32 18, 39 15.5" stroke="currentColor" stroke-width="1.3"></path>
+        <path d="M9 32.5 C 16 30, 32 30, 39 32.5" stroke="currentColor" stroke-width="1.3"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Iconic Right Role Descriptor -->
+  <div class="hero-role" data-parallax-y="-36">
+    <svg class="role-arrow" viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M6 6 L18 18 M18 18 H8.5 M18 18 V8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <p class="role-lines">
+      <span>{site.hero.roleLine1}</span>
+      <span>{site.hero.roleLine2}</span>
+    </p>
+  </div>
+
+  <!-- Signature Giant Scroll-Velocity-Reactive Infinite Marquee -->
+  <div class="marquee-shell" aria-label={site.name}>
+    <h1 class="sr-only">{site.name} — {site.hero.roleLine1} &amp; {site.hero.roleLine2}</h1>
+    <div class="marquee-track" data-marquee-track aria-hidden="true">
+      <span class="marquee-item">{site.hero.marquee} <span class="dash">—</span></span>
+      <span class="marquee-item">{site.hero.marquee} <span class="dash">—</span></span>
+      <span class="marquee-item">{site.hero.marquee} <span class="dash">—</span></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  let cleanupHero: (() => void) | null = null;
+
+  function initHeroKinetic() {
+    cleanupHero?.();
+    cleanupHero = null;
+
+    const track = document.querySelector<HTMLElement>('[data-marquee-track]');
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const visual = document.querySelector<HTMLElement>('[data-hero-visual]');
+    if (!track || !hero) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    let rafId = 0;
+    let x = 0;
+    let direction = -1; // -1 moves left, +1 moves right
+    let boost = 0;
+    let lastScrollY = window.scrollY;
+    let lastTime = performance.now();
+
+    const firstItem = track.querySelector<HTMLElement>('.marquee-item');
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY;
+      lastScrollY = currentY;
+      if (Math.abs(delta) > 0.5) {
+        direction = delta > 0 ? -1 : 1;
+        boost = Math.min(28, boost + Math.abs(delta) * 0.22);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!visual) return;
+      const rect = hero.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      visual.style.setProperty('--hx', `${(nx * 28).toFixed(2)}px`);
+      visual.style.setProperty('--hy', `${(ny * 22).toFixed(2)}px`);
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const itemWidth = firstItem ? firstItem.offsetWidth : 1200;
+      const baseSpeed = 88; // px per second
+      const speed = baseSpeed + boost * 22;
+      boost *= 0.92;
+
+      x += direction * speed * dt;
+      if (x <= -itemWidth) x += itemWidth;
+      if (x > 0) x -= itemWidth;
+
+      track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    hero.addEventListener('pointermove', onPointerMove, { passive: true });
+    rafId = window.requestAnimationFrame(tick);
+
+    cleanupHero = () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      hero.removeEventListener('pointermove', onPointerMove);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initHeroKinetic);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: linear-gradient(175deg, #a2a6a7 0%, #969a9b 52%, #8c9092 100%);
+    color: #ffffff;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Centered kinetic emblem */
+  .hero-visual {
+    --hx: 0px;
+    --hy: 0px;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: -1;
+    transform: translate3d(var(--hx), var(--hy), 0);
+    transition: transform 600ms var(--ease-out-expo);
+  }
+
+  .hero-orb-svg {
+    width: min(74vmin, 620px);
+    height: min(74vmin, 620px);
+    margin-bottom: 6vh;
+  }
+
+  .ring-slow {
+    transform-origin: 300px 300px;
+    animation: orb-spin 42s linear infinite;
+  }
+
+  .ring-rev {
+    transform-origin: 300px 300px;
+    animation: orb-spin 28s linear infinite reverse;
+  }
+
+  .hero-wave {
+    stroke-dasharray: 640;
+    animation: hero-wave-flow 9s ease-in-out infinite alternate;
+  }
+
+  /* Left location badge */
+  .location-pill {
+    position: absolute;
+    left: 0;
+    top: 42%;
+    transform: translate3d(0, calc(-50% + var(--py, 0px)), 0);
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.9rem 0.95rem 0.9rem clamp(1.5rem, 3vw, 2.6rem);
+    background: var(--color-dark);
+    color: #ffffff;
+    border-radius: 0 999px 999px 0;
+    box-shadow: 0 20px 40px -22px rgb(0 0 0 / 0.4);
+  }
+
+  .location-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    font-weight: 400;
+  }
+
+  .globe-wrap {
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background: var(--color-hero);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .globe-svg {
+    width: 2.15rem;
+    height: 2.15rem;
+    animation: globe-tilt 14s linear infinite;
+  }
+
+  /* Right role block */
+  .hero-role {
+    position: absolute;
+    right: clamp(1.5rem, 7vw, 7.5rem);
+    top: 40%;
+    transform: translate3d(0, calc(-50% + var(--py, 0px)), 0);
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .role-arrow {
+    opacity: 0.9;
+  }
+
+  .role-lines {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(1.45rem, 2.3vw, 2.15rem);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  /* Giant infinite marquee */
+  .marquee-shell {
+    position: relative;
+    width: 100%;
+    padding-bottom: clamp(1.25rem, 3.5vh, 3rem);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .marquee-item {
+    flex-shrink: 0;
+    padding-right: 0.25em;
+    font-size: clamp(4.75rem, 13vw, 13.75rem);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .dash {
+    font-weight: 300;
+    opacity: 0.8;
+    margin-inline: 0.12em;
+  }
+
+  @keyframes orb-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes globe-tilt {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hero-wave-flow {
+    0% {
+      stroke-dashoffset: 640;
+      opacity: 0.35;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0.85;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .location-pill {
+      top: auto;
+      bottom: clamp(10.5rem, 23vh, 14rem);
+      padding: 0.65rem 0.7rem 0.65rem 1.25rem;
+      gap: 1rem;
+    }
+
+    .globe-wrap {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .globe-svg {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+
+    .hero-role {
+      top: 32%;
+      left: var(--gutter);
+      right: var(--gutter);
+      gap: 1rem;
+    }
+  }
+</style>

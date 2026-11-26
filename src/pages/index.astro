@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import IntroSection from '../components/IntroSection.astro';
+import WorkSection from '../components/WorkSection.astro';
+import ShowcaseStrip from '../components/ShowcaseStrip.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import AboutSection from '../components/AboutSection.astro';
+---
+
+<BaseLayout navVariant="hero" showPreloader={true}>
+  <Hero />
+  <IntroSection />
+  <WorkSection />
+  <ShowcaseStrip />
+  <ExperienceSection />
+  <AboutSection />
+</BaseLayout>

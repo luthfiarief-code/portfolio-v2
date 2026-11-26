@@ -1,0 +1,309 @@
+---
+import { footer, site } from '../data/site';
+---
+
+<div class="footer-curve-shell" data-footer-curve aria-hidden="true">
+  <svg class="footer-curve-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path d="M0 0 L1440 0 L1440 2 Q720 120 0 2 Z" fill="#ffffff"></path>
+  </svg>
+</div>
+
+<footer id="contact" class="footer">
+  <div class="container footer-main">
+    <div class="footer-top" data-reveal>
+      <div class="footer-headline-row">
+        <span class="footer-avatar" aria-hidden="true">LA</span>
+        <h2 class="footer-title">{footer.headingLine1}</h2>
+      </div>
+      <div class="footer-headline-sub">
+        <h2 class="footer-title">{footer.headingLine2}</h2>
+        <svg class="footer-arrow" viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+          <path d="M18 6 L6 18 M6 18 H15.5 M6 18 V8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="footer-divider-wrap">
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-orb-pos" data-parallax-x="75">
+        <a
+          href={`mailto:${site.email}`}
+          class="magnetic-btn btn-orb btn-orb-accent"
+          data-magnetic
+          data-magnetic-strength="0.38">
+          <span class="btn-fill" aria-hidden="true"></span>
+          <span class="btn-text" data-magnetic-inner>Get in touch</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-pills" data-reveal style="--reveal-delay: 80ms">
+      <button
+        type="button"
+        class="magnetic-btn btn-pill btn-pill-dark"
+        data-magnetic
+        data-magnetic-strength="0.24"
+        data-copy-email={site.email}>
+        <span class="btn-fill" aria-hidden="true"></span>
+        <span class="btn-text" data-magnetic-inner data-copy-text>{site.email}</span>
+      </button>
+
+      <a
+        href={site.cvHref}
+        download={site.cvFileName}
+        class="magnetic-btn btn-pill btn-pill-dark"
+        data-magnetic
+        data-magnetic-strength="0.24">
+        <span class="btn-fill" aria-hidden="true"></span>
+        <span class="btn-text" data-magnetic-inner>Download Resume PDF</span>
+      </a>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-meta-group">
+        <div>
+          <p class="footer-meta-label">Version</p>
+          <p class="footer-meta-val">{footer.version}</p>
+        </div>
+        <div>
+          <p class="footer-meta-label">Local Time (Bandung)</p>
+          <p class="footer-meta-val mono" data-local-time>--:-- WIB</p>
+        </div>
+      </div>
+
+      <div class="footer-socials-wrap">
+        <p class="footer-meta-label">Socials</p>
+        <ul role="list" class="footer-socials">
+          {
+            site.socials.map((s) => (
+              <li>
+                <a class="footer-social-link" href={s.href} rel="noopener" data-magnetic data-magnetic-strength="0.25">
+                  <span data-magnetic-inner>{s.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  let timeInterval: number | undefined;
+
+  function initFooterExtras() {
+    if (timeInterval) window.clearInterval(timeInterval);
+
+    // 1. Live Bandung (Asia/Jakarta) clock
+    const clockEl = document.querySelector<HTMLElement>('[data-local-time]');
+    const updateClock = () => {
+      if (!clockEl) return;
+      try {
+        const formatted = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        }).format(new Date());
+        clockEl.textContent = `${formatted} GMT+7`;
+      } catch {
+        clockEl.textContent = 'GMT+7';
+      }
+    };
+    updateClock();
+    timeInterval = window.setInterval(updateClock, 1000);
+
+    // 2. Click-to-copy email pill with feedback
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      const textEl = btn.querySelector<HTMLElement>('[data-copy-text]');
+      const email = btn.dataset.copyEmail ?? '';
+      let timer: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+          if (textEl) textEl.textContent = 'Copied to clipboard ✓';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            if (textEl) textEl.textContent = email;
+          }, 2200);
+        } catch {
+          window.location.href = `mailto:${email}`;
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFooterExtras);
+</script>
+
+<style>
+  /* Dennis Snellenberg signature full-width convex curve flattening into the dark footer */
+  .footer-curve-shell {
+    --curve-scale: 1;
+    position: relative;
+    z-index: 3;
+    height: clamp(3.5rem, 7.5vw, 6.5rem);
+    background: var(--color-dark);
+    overflow: hidden;
+    margin-top: -1px;
+  }
+
+  .footer-curve-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    transform: scaleY(var(--curve-scale));
+    filter: drop-shadow(0 28px 34px rgb(0 0 0 / 0.35));
+    will-change: transform;
+  }
+
+  .footer {
+    background: var(--color-dark);
+    color: var(--color-text-on-dark);
+    padding-top: clamp(4rem, 9vw, 8rem);
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .footer-headline-row {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .footer-avatar {
+    width: clamp(3.5rem, 6vw, 5.5rem);
+    height: clamp(3.5rem, 6vw, 5.5rem);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #32353d, #1f2126);
+    border: 1px solid var(--color-border-dark);
+    display: grid;
+    place-items: center;
+    font-size: clamp(1.1rem, 2vw, 1.65rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .footer-headline-sub {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .footer-title {
+    font-size: var(--text-3xl);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .footer-arrow {
+    color: #ffffff;
+    opacity: 0.75;
+    margin-bottom: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .footer-divider-wrap {
+    position: relative;
+    margin-top: clamp(4.5rem, 8vw, 7rem);
+    margin-bottom: clamp(4rem, 7vw, 5.5rem);
+  }
+
+  .footer-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--color-border-dark);
+  }
+
+  .footer-orb-pos {
+    position: absolute;
+    right: clamp(1rem, 10vw, 9rem);
+    top: 50%;
+    transform: translate3d(var(--px, 0px), -50%, 0);
+    will-change: transform;
+  }
+
+  .footer-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: clamp(4rem, 9vw, 7.5rem);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .footer-meta-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+  }
+
+  .footer-meta-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-on-dark-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .footer-meta-val {
+    font-size: var(--text-sm);
+    color: #ffffff;
+  }
+
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 1.75rem;
+  }
+
+  .footer-social-link {
+    display: inline-block;
+    font-size: var(--text-sm);
+    color: #ffffff;
+    position: relative;
+    padding-bottom: 2px;
+  }
+
+  .footer-social-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform 300ms var(--ease-out-expo);
+  }
+
+  .footer-social-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  @media (max-width: 44rem) {
+    .footer-orb-pos {
+      right: 1rem;
+    }
+  }
+</style>

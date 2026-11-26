@@ -1,0 +1,70 @@
+---
+import { intro } from '../data/site';
+---
+
+<section class="intro-section container" aria-label="Overview">
+  <div class="intro-grid">
+    <p class="intro-statement" data-reveal>
+      {intro.statement}
+    </p>
+    <div class="intro-side" data-reveal style="--reveal-delay: 120ms">
+      <p class="intro-supporting">{intro.supporting}</p>
+      <div class="intro-orb-wrap" data-parallax-y="-48">
+        <a
+          href="#about"
+          class="magnetic-btn btn-orb"
+          data-magnetic
+          data-magnetic-strength="0.38">
+          <span class="btn-fill" aria-hidden="true"></span>
+          <span class="btn-text" data-magnetic-inner>{intro.ctaLabel}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro-section {
+    padding-top: clamp(5rem, 11vw, 10rem);
+    padding-bottom: clamp(4rem, 9vw, 8rem);
+  }
+
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 58rem) {
+    .intro-grid {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+      gap: clamp(3rem, 7vw, 7rem);
+    }
+  }
+
+  .intro-statement {
+    font-size: clamp(1.75rem, 2.5vw + 0.5rem, 2.55rem);
+    font-weight: 400;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .intro-side {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .intro-supporting {
+    font-size: var(--text-base);
+    line-height: 1.68;
+    color: var(--color-text-muted);
+  }
+
+  .intro-orb-wrap {
+    transform: translate3d(0, var(--py, 0px), 0);
+    will-change: transform;
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import { getProjects } from '../lib/projects';
+import { extraProjects } from '../data/site';
+
+const projects = await getProjects();
+const frameBgs = ['#E3E1DC', '#DCE2E8', '#E6DED6', '#D8E0E4'];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section class="showcase-section" aria-label="Project gallery and engineering builds">
+  <div class="showcase-rows">
+    <!-- Row 1: Glides right as you scroll -->
+    <div class="showcase-row" data-parallax-x="110">
+      {
+        projects.map((project, i) => (
+          <a
+            href={`${base}/projects/${project.id}/`}
+            class="showcase-tile"
+            style={`background: ${frameBgs[i % frameBgs.length]}`}>
+            <div class="tile-frame">
+              <Image
+                src={project.data.cover}
+                alt={project.data.coverAlt}
+                widths={[480, 720]}
+                sizes="(min-width: 48rem) 28vw, 75vw"
+                loading="lazy"
+              />
+            </div>
+            <span class="tile-caption mono">{project.data.title}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- Row 2: Glides left as you scroll -->
+    <div class="showcase-row showcase-row-alt" data-parallax-x="-110">
+      {
+        extraProjects.map((item) => (
+          <div class="showcase-tile showcase-spec" style={`background: ${item.accent}`}>
+            <div class="spec-top">
+              <span class="spec-cat mono">{item.category}</span>
+              <span class="spec-year mono">{item.year}</span>
+            </div>
+            <h3 class="spec-title">{item.title}</h3>
+            <p class="spec-summary">{item.summary}</p>
+            <div class="spec-tags">
+              {item.stack.map((t) => <span class="spec-tag mono">{t}</span>)}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase-section {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(5rem, 9vw, 8rem);
+    overflow: hidden;
+  }
+
+  .showcase-rows {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  }
+
+  .showcase-row {
+    display: flex;
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+    width: max-content;
+    margin-left: -6vw;
+    transform: translate3d(var(--px, 0px), 0, 0);
+    will-change: transform;
+  }
+
+  .showcase-row-alt {
+    margin-left: -2vw;
+  }
+
+  .showcase-tile {
+    width: clamp(17rem, 26vw, 25rem);
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    padding: clamp(1.25rem, 2.2vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: transform 450ms var(--ease-out-expo);
+  }
+
+  a.showcase-tile:hover {
+    transform: translateY(-4px);
+  }
+
+  .tile-frame {
+    flex: 1;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.25);
+  }
+
+  .tile-frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 650ms var(--ease-out-expo);
+  }
+
+  a.showcase-tile:hover .tile-frame :global(img) {
+    transform: scale(1.05);
+  }
+
+  .tile-caption {
+    margin-top: 0.85rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--color-text);
+    opacity: 0.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Dark engineering spec tiles */
+  .showcase-spec {
+    color: #ffffff;
+  }
+
+  .spec-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-on-dark-muted);
+  }
+
+  .spec-title {
+    font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-top: auto;
+  }
+
+  .spec-summary {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.72);
+    margin-top: 0.45rem;
+  }
+
+  .spec-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .spec-tag {
+    font-size: 0.68rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: rgb(255 255 255 / 0.85);
+  }
+</style>

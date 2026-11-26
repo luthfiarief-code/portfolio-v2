@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout title={`Page not found — ${site.shortName}`} navVariant="light">
+  <section class="container not-found">
+    <p class="eyebrow"><span class="code mono">404</span> — Open circuit</p>
+    <h1>Nothing is connected here.</h1>
+    <p class="muted">The page you were looking for doesn’t exist, or it moved.</p>
+    <a href={`${base}/`} class="magnetic-btn btn-pill" data-magnetic data-magnetic-strength="0.25">
+      <span class="btn-fill" aria-hidden="true"></span>
+      <span class="btn-text" data-magnetic-inner>← Back to homepage</span>
+    </a>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: clamp(5rem, 12vw, 10rem);
+  }
+
+  .code {
+    color: var(--color-accent);
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+import { experience } from '../data/site';
+---
+
+<section id="experience" class="exp-section container" aria-labelledby="experience-heading">
+  <div class="exp-header" data-reveal>
+    <p id="experience-heading" class="eyebrow">Experience &amp; Research</p>
+    <h2 class="exp-heading">Where I’ve built &amp; researched</h2>
+  </div>
+
+  <ol role="list" class="exp-list">
+    {
+      experience.map((item, idx) => (
+        <li class="exp-item" data-reveal style={`--reveal-delay: ${idx * 80}ms`}>
+          <div class="exp-left">
+            <p class="exp-period mono">{item.period}</p>
+            <p class="exp-location">{item.location}</p>
+          </div>
+
+          <div class="exp-right">
+            <h3 class="exp-role">
+              {item.role}
+              <span class="exp-org">
+                {' '}—{' '}
+                {item.organizationUrl ? (
+                  <a href={item.organizationUrl} rel="noopener" class="exp-org-link">
+                    {item.organization} ↗
+                  </a>
+                ) : (
+                  item.organization
+                )}
+              </span>
+            </h3>
+
+            <ul role="list" class="exp-highlights">
+              {item.highlights.map((h) => <li>{h}</li>)}
+            </ul>
+
+            {item.stack && (
+              <div class="exp-tags">
+                {item.stack.map((tech) => <span class="exp-tag mono">{tech}</span>)}
+              </div>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .exp-section {
+    padding-block: clamp(4rem, 8vw, 7.5rem);
+  }
+
+  .exp-header {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .exp-heading {
+    margin-top: 0.75rem;
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+
+  .exp-list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem 3rem;
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--color-border);
+    transition: background-color 300ms ease;
+  }
+
+  @media (min-width: 52rem) {
+    .exp-item {
+      grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    }
+  }
+
+  .exp-period {
+    font-size: var(--text-xs);
+    letter-spacing: 0.05em;
+    color: var(--color-text);
+  }
+
+  .exp-location {
+    margin-top: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .exp-role {
+    font-size: clamp(1.25rem, 1.7vw, 1.55rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .exp-org {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .exp-org-link {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-border-strong);
+    transition: color 200ms ease, text-decoration-color 200ms ease;
+  }
+
+  .exp-org-link:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+
+  .exp-highlights {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 1rem;
+    max-width: 68ch;
+  }
+
+  .exp-highlights li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: var(--text-sm);
+    line-height: 1.65;
+    color: #42444a;
+  }
+
+  .exp-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .exp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+  }
+
+  .exp-tag {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    background: var(--color-surface);
+    border-radius: 999px;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  .exp-item:hover .exp-tag {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+  }
+</style>
